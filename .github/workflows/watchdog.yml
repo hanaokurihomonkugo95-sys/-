@@ -1,0 +1,37 @@
+name: Watchdog（投稿監視・自動補填）
+
+on:
+  schedule:
+    - cron: '0 8 * * *'   # JST 17:00 に1日1回チェック
+  workflow_dispatch:
+
+jobs:
+  watchdog:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install requests gspread google-auth PyJWT cryptography
+
+      - name: Check and補填 missed posts
+        env:
+          ACCESS_TOKEN: ${{ secrets.ACCESS_TOKEN }}
+          USER_ID: ${{ secrets.USER_ID }}
+          LINE_OPEN_CHAT_URL: ${{ secrets.LINE_OPEN_CHAT_URL }}
+          SPREADSHEET_ID: ${{ secrets.SPREADSHEET_ID }}
+          SERVICE_ACCOUNT_JSON: ${{ secrets.SERVICE_ACCOUNT_JSON }}
+          LW_CLIENT_ID: ${{ secrets.LW_CLIENT_ID }}
+          LW_CLIENT_SECRET: ${{ secrets.LW_CLIENT_SECRET }}
+          LW_SERVICE_ACCOUNT: ${{ secrets.LW_SERVICE_ACCOUNT }}
+          LW_BOT_ID: ${{ secrets.LW_BOT_ID }}
+          LW_PRIVATE_KEY: ${{ secrets.LW_PRIVATE_KEY }}
+          LW_OWNER_USER_ID: ${{ secrets.LW_OWNER_USER_ID }}
+          LW_LEADER_USER_IDS: ${{ secrets.LW_LEADER_USER_IDS }}
+          GITHUB_TOKEN_SELF: ${{ secrets.GITHUB_PAT }}
+        run: python watchdog.py

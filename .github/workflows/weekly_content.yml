@@ -1,0 +1,38 @@
+name: Weekly Improve Cycle
+
+on:
+  schedule:
+    - cron: '0 15 * * 0'  # 毎週日曜 JST 0:00
+  workflow_dispatch:
+
+jobs:
+  improve:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install anthropic requests gspread google-auth
+
+      - name: Run weekly improvement cycle
+        env:
+          ACCESS_TOKEN: ${{ secrets.ACCESS_TOKEN }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          SPREADSHEET_ID: ${{ secrets.SPREADSHEET_ID }}
+          SERVICE_ACCOUNT_JSON: ${{ secrets.SERVICE_ACCOUNT_JSON }}
+        run: python weekly_improve.py
+
+      - name: Commit updated posts_bank.py
+        run: |
+          git config --global user.name "AI-Bot"
+          git config --global user.email "bot@example.com"
+          git add posts_bank.py
+          git diff --staged --quiet || git commit -m "週次改善: 新コンテンツ追加 $(date '+%Y-%m-%d')"
+          git push

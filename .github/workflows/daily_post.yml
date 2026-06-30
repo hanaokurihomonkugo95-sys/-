@@ -1,0 +1,43 @@
+name: Daily Post
+
+on:
+  schedule:
+    # JST = UTC+9 なので UTC で指定（10投稿/日）
+    # 投稿時刻はご自身のターゲット層に合わせて変更してください
+    - cron: '0 22 * * *'   # JST 7:00
+    - cron: '0 6 * * *'    # JST 15:00
+    - cron: '0 8 * * *'    # JST 17:00
+    - cron: '0 10 * * *'   # JST 19:00
+    - cron: '0 14 * * *'   # JST 23:00
+  workflow_dispatch:
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install requests gspread google-auth PyJWT cryptography
+
+      - name: Run daily post
+        env:
+          ACCESS_TOKEN: ${{ secrets.ACCESS_TOKEN }}
+          USER_ID: ${{ secrets.USER_ID }}
+          LINE_OPEN_CHAT_URL: ${{ secrets.LINE_OPEN_CHAT_URL }}
+          SPREADSHEET_ID: ${{ secrets.SPREADSHEET_ID }}
+          SERVICE_ACCOUNT_JSON: ${{ secrets.SERVICE_ACCOUNT_JSON }}
+          # LINE WORKS 通知（使わない場合は削除してOK）
+          LW_CLIENT_ID: ${{ secrets.LW_CLIENT_ID }}
+          LW_CLIENT_SECRET: ${{ secrets.LW_CLIENT_SECRET }}
+          LW_SERVICE_ACCOUNT: ${{ secrets.LW_SERVICE_ACCOUNT }}
+          LW_BOT_ID: ${{ secrets.LW_BOT_ID }}
+          LW_PRIVATE_KEY: ${{ secrets.LW_PRIVATE_KEY }}
+          LW_OWNER_USER_ID: ${{ secrets.LW_OWNER_USER_ID }}
+          LW_LEADER_USER_IDS: ${{ secrets.LW_LEADER_USER_IDS }}
+        run: python daily_post.py
